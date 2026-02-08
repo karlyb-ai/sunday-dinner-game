@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunday Dinner: Antagonize Sydni</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Luckiest+Guy&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --purple-wall: #6B3FA0;
+    --purple-dark: #4A2D6E;
+    --purple-light: #9B6FD0;
+    --table-brown: #5C3A1E;
+    --table-light: #7A4E2D;
+    --rage-green: #4CAF50;
+    --rage-yellow: #FFC107;
+    --rage-orange: #FF9800;
+    --rage-red: #F44336;
+    --mom-blue: #5B9BD5;
+    --card-bg: #2D1B4E;
+    --gold: #FFD700;
+  }
+
+  body {
+    font-family: 'Fredoka', sans-serif;
+    background: var(--purple-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #fff;
+  }
+
+  /* TITLE SCREEN */
+  #title-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #1a0a2e 0%, var(--purple-dark) 40%, var(--purple-wall) 100%);
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #title-screen::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 30%, rgba(155, 111, 208, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .title-main {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    color: var(--gold);
+    text-shadow: 3px 3px 0 #8B6914, 6px 6px 0 rgba(0,0,0,0.3);
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+    animation: titleBounce 0.8s ease-out;
+  }
+
+  .title-sub {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: var(--purple-light);
+    margin-bottom: 2rem;
+    font-weight: 500;
+    opacity: 0;
+    animation: fadeUp 0.6s ease-out 0.3s forwards;
+  }
+
+  .title-characters {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.6s ease-out 0.5s forwards;
+  }
+
+  .title-char {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .title-char .avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid rgba(255,255,255,0.2);
+  }
+
+  .title-char span {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .start-btn {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: 1.8rem;
+    padding: 1rem 3rem;
+    background: linear-gradient(135deg, #F44336, #D32F2F);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #9A1B12, 0 8px 20px rgba(0,0,0,0.3);
+    transition: all 0.15s;
+    opacity: 0;
+    animation: fadeUp 0.6s ease-out 0.7s forwards;
+    letter-spacing: 1px;
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #9A1B12, 0 12px 30px rgba(0,0,0,0.4);
+  }
+
+  .start-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #9A1B12, 0 4px 10px rgba(0,0,0,0.3);
+  }
+
+  @keyframes titleBounce {
+    0% { transform: scale(0.3) rotate(-5deg); opacity: 0; }
+    50% { transform: scale(1.1) rotate(2deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* GAME SCREEN */
+  #game-screen {
+    display: none;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #1a0a2e 0%, var(--purple-dark) 20%, var(--purple-wall) 60%, var(--table-brown) 85%);
+    position: relative;
+  }
+
+  /* TOP BAR */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1rem 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .meter-container {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    flex: 1;
+    min-width: 200px;
+    max-width: 350px;
+  }
+
+  .meter-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .meter-bar {
+    height: 14px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 7px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 7px;
+    transition: width 0.5s ease, background 0.5s ease;
+    position: relative;
+  }
+
+  .meter-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: rgba(255,255,255,0.2);
+    border-radius: 7px 7px 0 0;
+  }
+
+  .rage-fill { background: var(--rage-green); }
+  .rage-fill.level-1 { background: var(--rage-yellow); }
+  .rage-fill.level-2 { background: var(--rage-orange); }
+  .rage-fill.level-3 { background: var(--rage-red); }
+
+  .mom-fill { background: var(--mom-blue); }
+
+  .turn-counter {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 0.75rem 1.25rem;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .turn-counter .num {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: 1.5rem;
+    color: var(--gold);
+  }
+
+  /* DINING TABLE AREA */
+  .dining-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 1rem 1rem;
+    position: relative;
+  }
+
+  /* Table with characters */
+  .table-scene {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .dinner-table {
+    background: linear-gradient(135deg, var(--table-light), var(--table-brown));
+    border-radius: 50%;
+    width: 260px;
+    height: 160px;
+    margin: 0 auto;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.1);
+    border: 3px solid #4A2A10;
+  }
+
+  .characters-ring {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    height: 280px;
+    margin: 0 auto;
+  }
+
+  .character {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    transition: transform 0.3s ease;
+  }
+
+  .character.acting {
+    transform: scale(1.1);
+    z-index: 10;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    position: relative;
+    border: 3px solid rgba(255,255,255,0.3);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  .avatar-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(0,0,0,0.5);
+    padding: 0.15rem 0.5rem;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  /* Character positions around table */
+  .char-sydni { left: 50%; top: 0; transform: translateX(-50%); }
+  .char-daniel { left: 5%; top: 35%; }
+  .char-karly { right: 5%; top: 35%; }
+  .char-mom { left: 20%; bottom: 0; }
+  .char-dad { right: 20%; bottom: 0; }
+  .char-grandma { left: 50%; bottom: 0; transform: translateX(-50%); }
+
+  /* Sydni-specific */
+  .char-sydni .avatar {
+    border-color: var(--rage-green);
+    transition: border-color 0.5s;
+  }
+  .char-sydni.rage-1 .avatar { border-color: var(--rage-yellow); }
+  .char-sydni.rage-2 .avatar { border-color: var(--rage-orange); }
+  .char-sydni.rage-3 .avatar { border-color: var(--rage-red); animation: shake 0.5s ease; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px) rotate(-2deg); }
+    40% { transform: translateX(4px) rotate(2deg); }
+    60% { transform: translateX(-3px) rotate(-1deg); }
+    80% { transform: translateX(3px) rotate(1deg); }
+  }
+
+  /* Speech Bubble */
+  .speech-bubble {
+    position: absolute;
+    background: #fff;
+    color: #333;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    max-width: 180px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    z-index: 20;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+
+  .speech-bubble.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid #fff;
+  }
+
+  .speech-bubble.bubble-top::after {
+    bottom: auto;
+    top: -8px;
+    border-top: none;
+    border-bottom: 8px solid #fff;
+  }
+
+  /* Floating emoji effect */
+  .float-emoji {
+    position: fixed;
+    font-size: 2rem;
+    pointer-events: none;
+    z-index: 100;
+    animation: floatUp 1.5s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) scale(1.5); }
+  }
+
+  /* ACTION PANEL */
+  .action-panel {
+    background: linear-gradient(180deg, rgba(45,27,78,0.95), rgba(26,10,46,0.98));
+    border-top: 2px solid rgba(155,111,208,0.3);
+    padding: 1rem 1.5rem 1.5rem;
+    backdrop-filter: blur(10px);
+  }
+
+  .action-prompt {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--purple-light);
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+  }
+
+  .action-prompt strong {
+    color: #fff;
+  }
+
+  /* Character selector tabs */
+  .char-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .char-tab {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    font-family: 'Fredoka', sans-serif;
+    color: rgba(255,255,255,0.7);
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .char-tab:hover {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+
+  .char-tab.active {
+    background: rgba(155,111,208,0.3);
+    border-color: var(--purple-light);
+    color: #fff;
+  }
+
+  .char-tab .tab-emoji {
+    font-size: 1.1rem;
+  }
+
+  .char-tab.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Action buttons */
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+    color: #fff;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(0,0,0,0.3), 0 8px 16px rgba(0,0,0,0.3);
+  }
+
+  .action-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  .action-btn.low { background: linear-gradient(135deg, #66BB6A, #43A047); }
+  .action-btn.med { background: linear-gradient(135deg, #FFA726, #F57C00); }
+  .action-btn.high { background: linear-gradient(135deg, #EF5350, #C62828); }
+  .action-btn.nuke { background: linear-gradient(135deg, #AB47BC, #7B1FA2); }
+
+  .action-btn .pts {
+    font-size: 0.65rem;
+    background: rgba(0,0,0,0.25);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+  }
+
+  /* EVENT LOG */
+  .event-log {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    margin-top: 0.75rem;
+  }
+
+  .event-log.open {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .log-toggle {
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+
+  .log-toggle button {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.5);
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .event-item {
+    font-size: 0.72rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.6);
+  }
+
+  .event-item .ev-actor { color: var(--gold); font-weight: 600; }
+  .event-item .ev-action { color: var(--purple-light); }
+
+  /* WIN/LOSE SCREEN */
+  #end-screen {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 1000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  #end-screen.win {
+    background: radial-gradient(ellipse at center, #1a0a2e, #0a0515);
+    display: flex;
+  }
+
+  #end-screen.lose {
+    background: radial-gradient(ellipse at center, #0a1628, #050a15);
+    display: flex;
+  }
+
+  .end-emoji {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    animation: titleBounce 0.6s ease-out;
+  }
+
+  .end-title {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .win .end-title { color: var(--gold); text-shadow: 2px 2px 0 #8B6914; }
+  .lose .end-title { color: var(--mom-blue); text-shadow: 2px 2px 0 #2A5A8A; }
+
+  .end-desc {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.7);
+    max-width: 400px;
+    margin-bottom: 2rem;
+    line-height: 1.5;
+  }
+
+  .restart-btn {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: 1.3rem;
+    padding: 0.8rem 2.5rem;
+    background: linear-gradient(135deg, var(--purple-light), var(--purple-wall));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--purple-dark), 0 6px 16px rgba(0,0,0,0.3);
+    transition: all 0.15s;
+  }
+
+  .restart-btn:hover { transform: translateY(-2px); }
+  .restart-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--purple-dark); }
+
+  /* Dad facts ticker */
+  .dad-fact {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,0.85);
+    color: rgba(255,255,255,0.7);
+    font-size: 0.7rem;
+    padding: 0.4rem 1rem;
+    text-align: center;
+    z-index: 50;
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+  }
+
+  .dad-fact.visible {
+    transform: translateY(0);
+  }
+
+  .dad-fact .fact-label {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .characters-ring { height: 260px; }
+    .avatar { width: 44px; height: 44px; font-size: 1.4rem; }
+    .dinner-table { width: 200px; height: 120px; }
+    .char-tab { padding: 0.3rem 0.5rem; font-size: 0.7rem; }
+    .action-btn { padding: 0.5rem 0.8rem; font-size: 0.75rem; }
+  }
+
+  /* Confetti for win */
+  .confetti {
+    position: fixed;
+    top: -10px;
+    width: 10px;
+    height: 10px;
+    z-index: 1001;
+    animation: confettiFall linear forwards;
+    pointer-events: none;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen">
+  <div class="title-main">SUNDAY DINNER</div>
+  <div class="title-sub">A game about antagonizing Sydni</div>
+  <div class="title-characters">
+    <div class="title-char">
+      <div class="avatar" style="background: #FFB74D;">😤</div>
+      <span>Sydni</span>
+    </div>
+    <div class="title-char">
+      <div class="avatar" style="background: #81C784;">😏</div>
+      <span>Daniel</span>
+    </div>
+    <div class="title-char">
+      <div class="avatar" style="background: #E57373;">😈</div>
+      <span>Karly</span>
+    </div>
+    <div class="title-char">
+      <div class="avatar" style="background: #90A4AE;">🧔</div>
+      <span>Dad</span>
+    </div>
+    <div class="title-char">
+      <div class="avatar" style="background: #F48FB1;">💅</div>
+      <span>Mom</span>
+    </div>
+    <div class="title-char">
+      <div class="avatar" style="background: #CE93D8;">👵</div>
+      <span>Grandma</span>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startGame()">LET'S EAT 🍽️</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="top-bar">
+    <div class="meter-container">
+      <div class="meter-label">
+        <span>😤 SYDNI'S RAGE</span>
+        <span id="rage-text">Calm... for now</span>
+      </div>
+      <div class="meter-bar">
+        <div class="meter-fill rage-fill" id="rage-fill" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="turn-counter">
+      <div>TURN</div>
+      <div class="num" id="turn-num">1</div>
+    </div>
+    <div class="meter-container">
+      <div class="meter-label">
+        <span>👩 MOM'S SUSPICION</span>
+        <span id="mom-text">Oblivious</span>
+      </div>
+      <div class="meter-bar">
+        <div class="meter-fill mom-fill" id="mom-fill" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dining-area">
+    <div class="table-scene">
+      <div class="characters-ring">
+        <!-- Sydni (top center - across the table) -->
+        <div class="character char-sydni" id="char-sydni">
+          <div class="speech-bubble" id="bubble-sydni">...</div>
+          <div class="avatar" style="background: #FFB74D;">😐</div>
+          <div class="avatar-label">SYDNI 🎯</div>
+        </div>
+
+        <!-- Daniel (left) -->
+        <div class="character char-daniel" id="char-daniel">
+          <div class="avatar" style="background: #81C784;">😏</div>
+          <div class="avatar-label">DANIEL 🎗️</div>
+          <div class="speech-bubble bubble-top" id="bubble-daniel">...</div>
+        </div>
+
+        <!-- Karly (right) -->
+        <div class="character char-karly" id="char-karly">
+          <div class="avatar" style="background: #E57373;">😈</div>
+          <div class="avatar-label">KARLY</div>
+          <div class="speech-bubble bubble-top" id="bubble-karly">...</div>
+        </div>
+
+        <!-- Mom (bottom left) -->
+        <div class="character char-mom" id="char-mom">
+          <div class="avatar" style="background: #F48FB1;">🙂</div>
+          <div class="avatar-label">MOM</div>
+          <div class="speech-bubble bubble-top" id="bubble-mom">...</div>
+        </div>
+
+        <!-- Table -->
+        <div class="dinner-table"></div>
+
+        <!-- Dad (bottom right) -->
+        <div class="character char-dad" id="char-dad">
+          <div class="avatar" style="background: #90A4AE;">🧔</div>
+          <div class="avatar-label">DAD</div>
+          <div class="speech-bubble bubble-top" id="bubble-dad">...</div>
+        </div>
+
+        <!-- Grandma (bottom center) -->
+        <div class="character char-grandma" id="char-grandma">
+          <div class="avatar" style="background: #CE93D8;">👵</div>
+          <div class="avatar-label">GRANDMA</div>
+          <div class="speech-bubble bubble-top" id="bubble-grandma">...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-panel">
+    <div class="action-prompt" id="action-prompt">Pick an <strong>antagonizer</strong>, then choose their move</div>
+
+    <div class="char-tabs" id="char-tabs">
+      <button class="char-tab active" data-char="daniel" onclick="selectChar('daniel')">
+        <span class="tab-emoji">😏</span> Daniel 🎗️
+      </button>
+      <button class="char-tab" data-char="karly" onclick="selectChar('karly')">
+        <span class="tab-emoji">😈</span> Karly
+      </button>
+      <button class="char-tab" data-char="dad" onclick="selectChar('dad')">
+        <span class="tab-emoji">🧔</span> Dad
+      </button>
+      <button class="char-tab" data-char="grandma" onclick="selectChar('grandma')">
+        <span class="tab-emoji">👵</span> Grandma
+      </button>
+    </div>
+
+    <div class="action-buttons" id="action-buttons"></div>
+
+    <div class="log-toggle">
+      <button onclick="toggleLog()">📜 Event Log</button>
+    </div>
+    <div class="event-log" id="event-log"></div>
+  </div>
+
+  <div class="dad-fact" id="dad-fact">
+    <span class="fact-label">🧔 DAD FACT:</span> <span id="dad-fact-text"></span>
+  </div>
+</div>
+
+<!-- END SCREEN -->
+<div id="end-screen">
+  <div class="end-emoji" id="end-emoji"></div>
+  <div class="end-title" id="end-title"></div>
+  <div class="end-desc" id="end-desc"></div>
+  <button class="restart-btn" onclick="restartGame()">PLAY AGAIN 🍽️</button>
+</div>
+
+<script>
+// ============ GAME STATE ============
+const STATE = {
+  rage: 0,          // 0-100 (25 per level, 100 = storms out)
+  momSuspicion: 0,  // 0-100 (100 = dinner shut down)
+  turn: 1,
+  selectedChar: 'daniel',
+  acting: false,
+  log: [],
+  grandmaUsedNuke: false,
+  danielCancerCardUsed: false,
+};
+
+const MAX_RAGE = 100;
+const MAX_SUSPICION = 100;
+const RAGE_PER_LEVEL = 25;
+
+// ============ CHARACTER ACTIONS ============
+const ACTIONS = {
+  daniel: [
+    { id: 'burp', label: '💨 Burp', emoji: '💨', rage: 10, suspicion: 8, tier: 'low',
+      actorLines: ["*BUUUURP*", "Excuse me... not.", "*massive burp*", "That one's been brewing."],
+      sydniLines: ["Ew, Daniel!", "You're disgusting.", "Are you serious right now?", "That's so gross."] },
+    { id: 'fart', label: '💩 Fart', emoji: '💩', rage: 12, suspicion: 10, tier: 'low',
+      actorLines: ["...oops.", "That wasn't me... ok it was.", "*silent but deadly*", "Better out than in."],
+      sydniLines: ["DANIEL!", "I'm literally eating!", "You're VILE.", "I'm gonna be sick."] },
+    { id: 'trump', label: '🇺🇸 Praise Trump', emoji: '🇺🇸', rage: 22, suspicion: 15, tier: 'high',
+      actorLines: ["You know, Trump had some good points...", "Make America Great Again, am I right?", "I saw this great Trump rally clip...", "Say what you want, the economy was good."],
+      sydniLines: ["STOP. Don't even.", "I'm NOT doing this at dinner.", "Are you TRYING to ruin dinner?!", "I will leave this table Daniel."] },
+    { id: 'cancer', label: '🎗️ Cancer Card', emoji: '🎗️', rage: 0, suspicion: -25, tier: 'med', special: true,
+      actorLines: ["Hey, I had cancer... be nice to me.", "You can't be mad, I'm a survivor.", "Remember when I almost died? Yeah.", "Cancer card. I'm playing it."],
+      sydniLines: ["...I hate that I can't argue with that.", "That's SO unfair.", "You always pull that card!", "...fine."] }
+  ],
+  karly: [
+    { id: 'bandaid', label: '🩹 Offer Band-Aid', emoji: '🩹', rage: 18, suspicion: 5, tier: 'med',
+      actorLines: ["Hey Sydni, you need a band-aid?", "I brought extra band-aids just for you!", "Oops, dropped a band-aid on your plate.", "*slides band-aid across the table*"],
+      sydniLines: ["GET THAT AWAY FROM ME.", "I HATE band-aids and you KNOW that!", "Why are you like this?!", "Karly I swear to god."] },
+    { id: 'tickle', label: '🤪 Tickle Attack', emoji: '🤪', rage: 20, suspicion: 12, tier: 'med',
+      actorLines: ["*reaches over to tickle Sydni*", "Tickle tickle tickle!", "You look like you need some tickles.", "Come here!!"],
+      sydniLines: ["DON'T TOUCH ME!", "STOP IT KARLY!", "I'M EATING! STOP!", "MOM TELL HER TO STOP."] },
+    { id: 'bandaid2', label: '🩹 Band-Aid in Food', emoji: '🩹🍝', rage: 25, suspicion: 15, tier: 'high',
+      actorLines: ["*secretly puts band-aid in Sydni's food*", "*hides band-aid under Sydni's napkin*", "What? I didn't put anything in your food...", "*innocent whistle*"],
+      sydniLines: ["IS THAT A BAND-AID IN MY PASTA?!", "I'M GOING TO KILL YOU.", "THERE'S A BAND-AID. IN MY FOOD.", "THAT'S IT. I'M DONE."] },
+  ],
+  dad: [
+    { id: 'burp', label: '💨 Burp', emoji: '💨', rage: 10, suspicion: 6, tier: 'low',
+      actorLines: ["*quiet burp*", "Pardon.", "*dad burp*", "Good meal."],
+      sydniLines: ["Dad, come ON.", "Ugh, not you too.", "This family is gross.", "Really Dad?"] },
+    { id: 'fart', label: '💩 Fart', emoji: '💩', rage: 10, suspicion: 8, tier: 'low',
+      actorLines: ["*chair squeaks*", "...the chair moved.", "Heh.", "Wasn't me."],
+      sydniLines: ["DAD.", "Disgusting.", "I can't eat here.", "That's foul."] },
+    { id: 'armpits', label: '🙈 Armpit Joke', emoji: '🦍', rage: 20, suspicion: 10, tier: 'med',
+      actorLines: ["Sydni, when's the last time you shaved your armpits?", "I think I saw Sydni's armpit hair from across the table.", "You growing a forest under there?", "Sydni, you could braid those things."],
+      sydniLines: ["IT'S MY BODY DAD.", "That's NONE of your business!", "OH MY GOD STOP.", "I don't HAVE to shave!"] },
+  ],
+  grandma: [
+    { id: 'sweetie', label: '🍬 "Oh Sweetie"', emoji: '🤗', rage: -8, suspicion: -5, tier: 'low', special: true,
+      actorLines: ["Oh sweetie, it's ok.", "Everything's fine, dear.", "Oh honey, calm down.", "It's alright sweetheart."],
+      sydniLines: ["...thanks Grandma.", "Ok Grandma...", "*deep breath* Ok.", "I love you Grandma."] },
+    { id: 'israel', label: '🌍 Mention Israel', emoji: '🌍', rage: 15, suspicion: 18, tier: 'nuke',
+      actorLines: ["So what's going on with that Israel situation?", "I saw on the news about Palestine...", "What do you kids think about the Middle East?", "Someone at church mentioned Israel..."],
+      sydniLines: ["Grandma... I... *twitch*", "I can't even... she doesn't know...", "*visibly restraining herself*", "Grandma please..."] },
+  ]
+};
+
+// ============ SYDNI FACE STATES ============
+const SYDNI_FACES = {
+  0: '😐',  // Calm
+  1: '😒',  // Annoyed
+  2: '😡',  // Mad
+  3: '🤬',  // Furious
+};
+
+// ============ MOM REACTIONS ============
+const MOM_LINES = [
+  "Can we please have ONE nice dinner?",
+  "That's enough, everyone.",
+  "I worked hard on this meal!",
+  "Do NOT ruin this dinner.",
+  "I swear, every single time...",
+  "What is WRONG with this family?",
+  "ENOUGH.",
+];
+
+const MOM_SUSPICION_TEXT = [
+  'Oblivious', 'Suspicious...', 'Not happy', 'FURIOUS'
+];
+
+const RAGE_TEXT = [
+  'Calm... for now', 'Annoyed 😒', 'Snippy 😡', 'ABOUT TO BLOW 🤬'
+];
+
+// ============ DAD FACTS ============
+const DAD_FACTS = [
+  "Did you know honey never expires? They found 3,000-year-old honey in Egyptian tombs.",
+  "A group of flamingos is called a 'flamboyance.'",
+  "Bananas are berries, but strawberries aren't.",
+  "The inventor of the Pringles can is buried in one.",
+  "There are more possible chess games than atoms in the universe.",
+  "Octopuses have three hearts and blue blood.",
+  "Scotland's national animal is the unicorn.",
+  "A jiffy is an actual unit of time. It's 1/100th of a second.",
+  "Cows have best friends and get stressed when separated.",
+  "The shortest war in history was 38 minutes long.",
+  "Venus is the only planet that spins clockwise.",
+  "A bolt of lightning is five times hotter than the surface of the sun.",
+  "The Hawaiian alphabet only has 13 letters.",
+  "There's a basketball court on the top floor of the Supreme Court building.",
+];
+
+let usedFacts = [];
+
+// ============ GAME FUNCTIONS ============
+
+function startGame() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  selectChar('daniel');
+}
+
+function selectChar(charId) {
+  if (STATE.acting) return;
+  STATE.selectedChar = charId;
+
+  document.querySelectorAll('.char-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.char-tab[data-char="${charId}"]`).classList.add('active');
+
+  // Highlight character on table
+  document.querySelectorAll('.character').forEach(c => c.classList.remove('acting'));
+  document.getElementById(`char-${charId}`).classList.add('acting');
+
+  renderActions(charId);
+}
+
+function renderActions(charId) {
+  const container = document.getElementById('action-buttons');
+  const actions = ACTIONS[charId];
+  container.innerHTML = '';
+
+  actions.forEach(action => {
+    // Disable grandma nuke if used
+    if (action.id === 'israel' && STATE.grandmaUsedNuke) return;
+    // Disable cancer card if used
+    if (action.id === 'cancer' && STATE.danielCancerCardUsed) return;
+
+    const btn = document.createElement('button');
+    btn.className = `action-btn ${action.tier}`;
+    btn.innerHTML = `${action.emoji} ${action.label.split(' ').slice(1).join(' ')} <span class="pts">${action.rage > 0 ? '+' + action.rage : action.rage}</span>`;
+    btn.onclick = () => executeAction(charId, action);
+    container.appendChild(btn);
+  });
+}
+
+function executeAction(charId, action) {
+  if (STATE.acting) return;
+  STATE.acting = true;
+
+  const charNames = { daniel: 'Daniel', karly: 'Karly', dad: 'Dad', grandma: 'Grandma' };
+  const actorName = charNames[charId];
+
+  // Track special uses
+  if (action.id === 'israel') STATE.grandmaUsedNuke = true;
+  if (action.id === 'cancer') STATE.danielCancerCardUsed = true;
+
+  // Pick random lines
+  const actorLine = randomFrom(action.actorLines);
+  const sydniLine = randomFrom(action.sydniLines);
+
+  // Show actor speech
+  showBubble(charId, actorLine);
+  floatEmoji(action.emoji, charId);
+
+  // Log it
+  addLog(actorName, action.label, action.rage);
+
+  setTimeout(() => {
+    // Apply rage
+    STATE.rage = Math.max(0, Math.min(MAX_RAGE, STATE.rage + action.rage));
+
+    // Apply suspicion (Daniel's cancer card reduces it)
+    if (charId === 'daniel' && !action.special) {
+      // Daniel gets less suspicion bc cancer
+      STATE.momSuspicion = Math.max(0, Math.min(MAX_SUSPICION, STATE.momSuspicion + Math.floor(action.suspicion * 0.6)));
+    } else {
+      STATE.momSuspicion = Math.max(0, Math.min(MAX_SUSPICION, STATE.momSuspicion + (action.suspicion || 0)));
+    }
+
+    updateMeters();
+    updateSydniFace();
+
+    // Show Sydni reaction
+    showBubble('sydni', sydniLine);
+
+    setTimeout(() => {
+      // Mom reaction if suspicion is climbing
+      if (STATE.momSuspicion >= 60 && !action.special) {
+        showBubble('mom', randomFrom(MOM_LINES));
+        updateMomFace();
+      }
+
+      // Random Grandma interjection if rage is mid
+      if (STATE.rage >= 40 && STATE.rage < 100 && charId !== 'grandma' && Math.random() > 0.6) {
+        setTimeout(() => {
+          showBubble('grandma', "Oh sweetie, it's ok...");
+        }, 800);
+      }
+
+      // Dad fact (random chance)
+      if (Math.random() > 0.55) {
+        showDadFact();
+      }
+
+      setTimeout(() => {
+        // Check win/lose
+        if (STATE.rage >= MAX_RAGE) {
+          endGame('win');
+          return;
+        }
+        if (STATE.momSuspicion >= MAX_SUSPICION) {
+          endGame('lose');
+          return;
+        }
+
+        STATE.turn++;
+        document.getElementById('turn-num').textContent = STATE.turn;
+        STATE.acting = false;
+        renderActions(STATE.selectedChar);
+      }, 1200);
+    }, 1000);
+  }, 1200);
+}
+
+function updateMeters() {
+  const rageLevel = Math.floor(STATE.rage / RAGE_PER_LEVEL);
+  const ragePct = STATE.rage;
+  const rageFill = document.getElementById('rage-fill');
+  rageFill.style.width = ragePct + '%';
+  rageFill.className = 'meter-fill rage-fill';
+  if (rageLevel >= 3) rageFill.classList.add('level-3');
+  else if (rageLevel >= 2) rageFill.classList.add('level-2');
+  else if (rageLevel >= 1) rageFill.classList.add('level-1');
+
+  document.getElementById('rage-text').textContent = RAGE_TEXT[Math.min(rageLevel, 3)];
+
+  const momPct = STATE.momSuspicion;
+  document.getElementById('mom-fill').style.width = momPct + '%';
+  const momLevel = Math.floor(STATE.momSuspicion / 33);
+  document.getElementById('mom-text').textContent = MOM_SUSPICION_TEXT[Math.min(momLevel, 3)];
+}
+
+function updateSydniFace() {
+  const level = Math.min(3, Math.floor(STATE.rage / RAGE_PER_LEVEL));
+  const avatar = document.querySelector('.char-sydni .avatar');
+  avatar.textContent = SYDNI_FACES[level];
+
+  const charEl = document.getElementById('char-sydni');
+  charEl.className = 'character char-sydni';
+  if (level > 0) {
+    charEl.classList.add('rage-' + level);
+  }
+}
+
+function updateMomFace() {
+  const avatar = document.querySelector('.char-mom .avatar');
+  if (STATE.momSuspicion >= 70) avatar.textContent = '😤';
+  else if (STATE.momSuspicion >= 40) avatar.textContent = '😐';
+}
+
+function showBubble(charId, text) {
+  const bubble = document.getElementById('bubble-' + charId);
+  if (!bubble) return;
+  bubble.textContent = text;
+  bubble.classList.add('visible');
+  setTimeout(() => bubble.classList.remove('visible'), 2500);
+}
+
+function floatEmoji(emoji, charId) {
+  const charEl = document.getElementById('char-' + charId);
+  const rect = charEl.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'float-emoji';
+  el.textContent = emoji;
+  el.style.left = (rect.left + rect.width / 2 - 16) + 'px';
+  el.style.top = (rect.top) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+function showDadFact() {
+  if (usedFacts.length >= DAD_FACTS.length) usedFacts = [];
+  let fact;
+  do {
+    fact = randomFrom(DAD_FACTS);
+  } while (usedFacts.includes(fact));
+  usedFacts.push(fact);
+
+  const el = document.getElementById('dad-fact');
+  document.getElementById('dad-fact-text').textContent = fact;
+  el.classList.add('visible');
+  setTimeout(() => el.classList.remove('visible'), 4000);
+}
+
+function addLog(actor, action, rage) {
+  STATE.log.unshift({ actor, action, rage });
+  const container = document.getElementById('event-log');
+  const item = document.createElement('div');
+  item.className = 'event-item';
+  item.innerHTML = `<span class="ev-actor">${actor}</span> used <span class="ev-action">${action}</span> → ${rage > 0 ? '+' : ''}${rage} rage`;
+  container.prepend(item);
+}
+
+function toggleLog() {
+  document.getElementById('event-log').classList.toggle('open');
+}
+
+function endGame(result) {
+  setTimeout(() => {
+    const screen = document.getElementById('end-screen');
+    screen.className = '';
+    screen.classList.add(result);
+    screen.style.display = 'flex';
+
+    if (result === 'win') {
+      document.getElementById('end-emoji').textContent = '🚪💨';
+      document.getElementById('end-title').textContent = 'SYDNI STORMS OUT!';
+      document.getElementById('end-desc').textContent = `She lasted ${STATE.turn} turns before losing it. The purple dining room wins again.`;
+      spawnConfetti();
+    } else {
+      document.getElementById('end-emoji').textContent = '👩‍🍳😤';
+      document.getElementById('end-title').textContent = 'MOM SHUT IT DOWN';
+      document.getElementById('end-desc').textContent = `"That's IT. Dinner is OVER." Mom caught on after ${STATE.turn} turns. You were too obvious.`;
+    }
+  }, 500);
+}
+
+function spawnConfetti() {
+  const colors = ['#FFD700', '#F44336', '#4CAF50', '#2196F3', '#FF9800', '#9C27B0'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = randomFrom(colors);
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      el.style.width = (Math.random() * 8 + 5) + 'px';
+      el.style.height = (Math.random() * 8 + 5) + 'px';
+      el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      el.style.animationDelay = '0s';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 50);
+  }
+}
+
+function restartGame() {
+  STATE.rage = 0;
+  STATE.momSuspicion = 0;
+  STATE.turn = 1;
+  STATE.selectedChar = 'daniel';
+  STATE.acting = false;
+  STATE.log = [];
+  STATE.grandmaUsedNuke = false;
+  STATE.danielCancerCardUsed = false;
+
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('end-screen').className = '';
+  document.getElementById('turn-num').textContent = '1';
+  document.getElementById('event-log').innerHTML = '';
+  document.getElementById('rage-fill').style.width = '0%';
+  document.getElementById('mom-fill').style.width = '0%';
+  document.getElementById('rage-text').textContent = 'Calm... for now';
+  document.getElementById('mom-text').textContent = 'Oblivious';
+
+  document.querySelector('.char-sydni .avatar').textContent = '😐';
+  document.querySelector('.char-mom .avatar').textContent = '🙂';
+  document.getElementById('char-sydni').className = 'character char-sydni';
+
+  selectChar('daniel');
+}
+
+function randomFrom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+</script>
+</body>
+</html>
